@@ -1,7 +1,7 @@
 # PokeArena
 
 Working language with the user: **German**. Code, comments, commits, docs: **English**.
-Status: 2026-11-29 · v1.12.0 released (streamer „außer Konkurrenz“ on the leaderboard, HP colours over the whole range) · next WP-09 (→ 1.13.0, proposal) after a few streams
+Status: 2026-11-30 · v1.12.1 released (boss cooldown counts from the lobby's start) · next WP-09 (→ 1.13.0, proposal) after a few streams
 
 ## 1. Where to find what
 
@@ -176,15 +176,13 @@ PokeArena.slnx
 
 Replace this section at every release or package; history belongs in CHANGELOG.md and docs/work-packages/.
 
-- Released 1.12.0 (2026-11-29): the streamer „außer Konkurrenz“ on the leaderboard (badge instead of a place, no
-  trophy, viewers rank without them; the trainer page says „außer Konkurrenz“; migration `StreamerChannel`, the id is
-  stored on the next Twitch connection; the statistics keep the streamer as a normal trainer, user decision) and HP
-  colours over the whole range (red only at 0, green only when full). Until the updated bot has connected to Twitch
-  once, the leaderboard looks as before.
-  Still for the user to set by hand: the Cloudflare WAF rule and the R2 billing alert (docs/website-setup.md §2).
-- Unreleased on main after merge: the boss cooldown counts from the lobby's start (30 minutes from call to call, user
-  decision 2026-11-29) — as 1.13.0 this would push WP-09 and WP-12 up by one (proposal, not confirmed).
-- To watch after the update: the streamer's badge on the leaderboard once the bot has connected; „Verlauf“ rows on a
+- Released 1.12.1 (2026-11-30): the boss cooldown counts from the lobby's start (30 minutes from call to call, user
+  decision 2026-11-29; a cooldown shorter than the lobby ends with the fight), `!bosscooldown` replies say „alle X
+  Minuten gerufen werden“. 1.12.0 (2026-11-29) brought the streamer „außer Konkurrenz“ on the leaderboard and HP
+  colours over the whole range. Still for the user to set by hand: the Cloudflare WAF rule and the R2 billing alert
+  (docs/website-setup.md §2).
+- To watch after the update: after a boss `!boss` answers about 28 minutes and „Der Boss ist wieder bereit“ comes 30
+  minutes after the call; the streamer's badge on the leaderboard once the bot has connected; „Verlauf“ rows on a
   real trainer page; whether the HP colours read well on stream; on stream boss win rates with the 1.8.0 rule (≈ 75 %
   group wins expected); whether the darkened names read well on the dark page (roadmap.md).
 - Next: WP-09 balancing after a few streams (1.13.0, proposal): PvP loot preferring missing species, NPC difficulty;

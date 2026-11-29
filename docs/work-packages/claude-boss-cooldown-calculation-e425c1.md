@@ -12,7 +12,7 @@
 - User decisions: the user noticed „30 Minuten Boss-Cooldown … eigentlich sind es dann 32 Minuten+X“ and proposed
   the cooldown be „die Eingestellte Zeit … Minus die Countdown+X Zeit“; on the proposal „ab Lobby-Start zählen“
   (clamped at 0, retry unchanged): „Ja, umsetzen“.
-- Addenda: version 1.13.0 for this change, which pushes WP-09 and WP-12 up by one (proposal, not confirmed).
+- Addenda: released as 1.12.1 (user decision 2026-11-30: „Mach 1.12.1“), so WP-09 and WP-12 keep 1.13.0 and 1.14.0.
 - Code review (2026-11-29): no H or M findings; user decision „Alle, Texte neu“.
   - L1 fixed: the doc comments of `BossSettings.Cooldown` and `Cooldown.Length` still said „after a fight“ (second
     pass: the first fix claimed `Length` > `Until` − fight, false after a shortening — reworded).

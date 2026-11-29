@@ -7,13 +7,18 @@ tagged `vX.Y.Z` once its section is complete.
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-11-30
+
 ### Changed
 - The boss cooldown counts from the moment `!boss` opened the lobby, not from
   the end of the fight, after user feedback: with 30 minutes set, a boss came
   only every 32 minutes and more, because the 2-minute countdown and the late
   joins came on top. Now 30 minutes (or the time `!bosscooldown` sets) is the
   time between two calls. A cooldown shorter than the lobby ends with the
-  fight, so the boss is ready again right away.
+  fight, so the boss is ready again right away. The `!bosscooldown` replies
+  say so: „…kann der Boss schon alle 15 Minuten gerufen werden statt alle 30
+  Minuten“ and „…ab dem nächsten Kampf kann der Boss wieder alle 30 Minuten
+  gerufen werden“.
 
 ## [1.12.0] - 2026-11-29
 

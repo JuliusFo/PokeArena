@@ -61,7 +61,7 @@ code of a package lives: read the logs of earlier packages in the same area befo
 | – | [Pokédex box „Verlauf“ (user feedback)](work-packages/claude-pokedex-details-layout-76a090.md) | 1.11.0 | 2026-11-27 | Core SeenSpecies dates + Sightings + SiteGenerator, Contracts SpecimenInfo/SightingInfo, Web Shared/Pokedex |
 | – | [Streamer „außer Konkurrenz“ on the leaderboard (user request)](work-packages/claude-streamer-leaderboard-placement-f76175.md) | 1.12.0 | 2026-11-29 | Contracts LeaderboardEntry.IsStreamer, Core StreamerChannel + StreamerChannelWatcher + SiteGenerator, Web Home |
 | – | [Flaky live recheck test (found at the release)](work-packages/fix-flaky-recheck-test.md) | – (tests only) | 2026-11-29 | Core.Tests TwitchConnectionTests timers |
-| – | [Boss cooldown from the lobby's start (user feedback)](work-packages/claude-boss-cooldown-calculation-e425c1.md) | 1.13.0 (proposal) | 2026-11-29 | Core BossEncounter |
+| – | [Boss cooldown from the lobby's start (user feedback)](work-packages/claude-boss-cooldown-calculation-e425c1.md) | 1.12.1 | 2026-11-29 | Core BossEncounter |
 | WP-09 | Balancing after the first streams | 1.13.0 (proposal) | planned | BossSettings, PvP loot, NPC strength |
 
 ## Adding a package

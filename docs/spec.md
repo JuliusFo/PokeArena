@@ -143,7 +143,7 @@ possible, so no artificial pacing):
 - All participant Pokemon faint first → the boss escapes, nobody catches.
 - Chat output: start message, result summary (who caught / boss escaped) and
   the battle-log link. The global cooldown (`BossCooldownMinutes`, default 30)
-  counts from the moment the lobby **opened** (since 1.13.0, user decision
+  counts from the moment the lobby **opened** (since 1.12.1, user decision
   2026-11-29; until then from the end of the encounter, so countdown and late
   joins came on top): `BossCooldownMinutes` is the time between two `!boss`
   calls, and countdown and late joins use up part of it. A cooldown shorter
