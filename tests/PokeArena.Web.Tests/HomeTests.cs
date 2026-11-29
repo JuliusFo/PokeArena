@@ -76,6 +76,41 @@ public class HomeTests : WebTestContext
     }
 
     [Fact]
+    public void The_streamer_is_listed_without_place_and_trophy()
+    {
+        Put(
+            SitePaths.Leaderboard,
+            new Leaderboard(Now, 4, [
+                new(0, "10", "Streamer", 9, 20, IsStreamer: true), new(1, "11", "Anna", 5, 5),
+                new(2, "12", "Ben", 3, 3), new(3, "13", "Cleo", 2, 2)]),
+            SiteJson.Default.Leaderboard);
+
+        var cut = Render<Home>();
+
+        cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll("tbody tr").Count));
+        var rows = cut.FindAll("tbody tr");
+        Assert.Equal(["streamer", "top", "top", "top"], rows.Select(r => r.GetAttribute("class")));
+        Assert.Equal("Streamer", rows[0].QuerySelector(".streamer-badge")?.TextContent);
+        Assert.Null(rows[0].QuerySelector("svg"));
+        Assert.Contains("außer Konkurrenz", rows[0].QuerySelector("td")!.TextContent);
+        Assert.Equal(
+            ["trophy rank-1", "trophy rank-2", "trophy rank-3"],
+            rows.Skip(1).Select(r => r.QuerySelector("svg")?.GetAttribute("class")));
+        Assert.Contains("Der Streamer spielt außer Konkurrenz.", cut.Find("p.muted").TextContent);
+    }
+
+    [Fact]
+    public void Without_a_streamer_entry_there_is_no_hint()
+    {
+        Put(SitePaths.Leaderboard, new Leaderboard(Now, 1, [new(1, "11", "Anna", 1, 1)]), SiteJson.Default.Leaderboard);
+
+        var cut = Render<Home>();
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("tbody tr")));
+        Assert.DoesNotContain("außer Konkurrenz", cut.Markup);
+    }
+
+    [Fact]
     public void The_leaderboard_polls_and_explains_an_empty_game()
     {
         var cut = Render<Home>();

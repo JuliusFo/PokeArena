@@ -18,6 +18,10 @@ else if (_leaderboard is not null)
     <p class="muted">
         @_leaderboard.PlayerCount Trainer · Stand @Format.Moment(_leaderboard.UpdatedAt, Now) ·
         Es zählen verschiedene Arten, bei Gleichstand alle Pokémon.
+        @if (_leaderboard.Entries.Any(e => e.IsStreamer))
+        {
+            @:Der Streamer spielt außer Konkurrenz.
+        }
     </p>
     <table class="table">
         <thead>
@@ -33,8 +37,16 @@ else if (_leaderboard is not null)
             {
                 @* Keyed: the poll reorders rows, and an <img> hidden by onerror (outside Blazor's view) must not move on
                    to another trainer (review feat/leaderboard-profile-colours). *@
-                <tr @key="entry.TrainerId" class="@(entry.Rank <= 3 ? "top" : "")">
-                    <td class="num"><Trophy Rank="entry.Rank" />@entry.Rank</td>
+                <tr @key="entry.TrainerId" class="@RowClass(entry)">
+                    @if (entry.IsStreamer)
+                    {
+                        @* „Außer Konkurrenz“: no place and no trophy; the viewers' places count without the streamer. *@
+                        <td class="num"><span class="streamer-badge">Streamer</span><span class="visually-hidden">, außer Konkurrenz</span></td>
+                    }
+                    else
+                    {
+                        <td class="num"><Trophy Rank="entry.Rank" />@entry.Rank</td>
+                    }
                     <td>
                         @{ var tint = Tint.Style(entry.Color); }
                         @* The tint on the link itself, so the underline takes the name's colour too. *@
@@ -66,4 +78,7 @@ else if (_leaderboard is not null)
     private Leaderboard? _leaderboard;
 
     protected override async Task LoadAsync(CancellationToken ct) => _leaderboard = await Data.LeaderboardAsync(ct);
+
+    private static string? RowClass(LeaderboardEntry entry) =>
+        entry.IsStreamer ? "streamer" : entry.Rank <= 3 ? "top" : null;
 }
