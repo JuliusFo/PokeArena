@@ -110,9 +110,18 @@ public sealed class SiteGenerator(SpeciesCatalog species, NpcCatalog npcs)
     /// trainer last completed the set of species they own now (spec §9). The streamer keeps their position but plays
     /// „außer Konkurrenz“: rank 0, and the viewers' ranks count without them.
     /// </summary>
-    public async Task<Leaderboard> LeaderboardAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct)
+    public async Task<Leaderboard> LeaderboardAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct) =>
+        await LeaderboardAsync(db, await StreamerIdAsync(db, ct), now, ct);
+
+    /// <summary>
+    /// The channel's Twitch user id as <see cref="StreamerChannelWatcher"/> stored it; null before the first connection.
+    /// Only the live database has it: read it from <see cref="GameDatabase.OpenLive"/>, never from the dry-run sandbox.
+    /// </summary>
+    public static Task<string?> StreamerIdAsync(PokeArenaDb live, CancellationToken ct) =>
+        live.StreamerChannels.AsNoTracking().Select(c => c.TwitchUserId).FirstOrDefaultAsync(ct);
+
+    private async Task<Leaderboard> LeaderboardAsync(PokeArenaDb db, string? streamerId, DateTimeOffset now, CancellationToken ct)
     {
-        var streamerId = await db.StreamerChannels.AsNoTracking().Select(c => c.TwitchUserId).FirstOrDefaultAsync(ct);
         var trainers = await db.Trainers.AsNoTracking()
             .Select(t => new
             {
@@ -281,10 +290,13 @@ public sealed class SiteGenerator(SpeciesCatalog species, NpcCatalog npcs)
     /// The local OBS overlay: latest fight and the top of the leaderboard — viewers only: the overlay is on the
     /// streamer's own picture, and its narrow rank column has no room for „Streamer“.
     /// </summary>
-    public async Task<OverlayState> OverlayAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct)
+    /// <param name="db">The game's database — the sandbox during the dry run.</param>
+    /// <param name="streamerId">From <see cref="StreamerIdAsync"/> on the live database: the sandbox never gets the row
+    /// (review claude/streamer-leaderboard-placement-f76175).</param>
+    public async Task<OverlayState> OverlayAsync(PokeArenaDb db, string? streamerId, DateTimeOffset now, CancellationToken ct)
     {
         var latest = await LatestBattlesAsync(db, b => true, 1, ct);
-        var leaderboard = await LeaderboardAsync(db, now, ct);
+        var leaderboard = await LeaderboardAsync(db, streamerId, now, ct);
         return new OverlayState(latest.FirstOrDefault(), [.. leaderboard.Entries.Where(e => !e.IsStreamer).Take(OverlayTopSize)]);
     }
 

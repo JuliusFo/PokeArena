@@ -74,13 +74,26 @@ public class SiteGeneratorTests : IDisposable
             await AddTrainerAsync(i.ToString(), "T" + i, [.. Enumerable.Range(1, 10 - i).Select(s => (s, 0))]);
         }
 
-        await RememberStreamerAsync("1");
-
+        // No row in this database, as in the dry run's sandbox: the id comes from the live database by parameter.
         await using var db = _game.OpenLive();
-        var overlay = await _generator.OverlayAsync(db, Start, _ct);
+        var overlay = await _generator.OverlayAsync(db, "1", Start, _ct);
 
         Assert.Equal(["2", "3", "4", "5", "6"], overlay.Top.Select(e => e.TrainerId));
         Assert.Equal([1, 2, 3, 4, 5], overlay.Top.Select(e => e.Rank));
+    }
+
+    [Fact]
+    public async Task The_streamer_id_is_read_from_the_stored_channel()
+    {
+        await using (var empty = _game.OpenLive())
+        {
+            Assert.Null(await SiteGenerator.StreamerIdAsync(empty, _ct));
+        }
+
+        await RememberStreamerAsync("7");
+
+        await using var db = _game.OpenLive();
+        Assert.Equal("7", await SiteGenerator.StreamerIdAsync(db, _ct));
     }
 
     [Fact]
@@ -165,7 +178,7 @@ public class SiteGeneratorTests : IDisposable
         }
 
         await using var db = _game.OpenLive();
-        var overlay = await _generator.OverlayAsync(db, Start, _ct);
+        var overlay = await _generator.OverlayAsync(db, null, Start, _ct);
 
         Assert.Equal(["T7", "T6", "T5", "T4", "T3"], overlay.Top.Select(e => e.DisplayName));
         Assert.Null(overlay.LatestBattle);

@@ -107,8 +107,15 @@ public sealed class OverlayServer(
             return cached.Json;
         }
 
+        string? streamerId;
+        await using (var live = database.OpenLive())
+        {
+            // Only the live database knows the streamer; the dry run's sandbox never gets the row.
+            streamerId = await SiteGenerator.StreamerIdAsync(live, ct);
+        }
+
         await using var db = database.Open();
-        var json = JsonSerializer.Serialize(await generator.OverlayAsync(db, now, ct), SiteJson.Default.OverlayState);
+        var json = JsonSerializer.Serialize(await generator.OverlayAsync(db, streamerId, now, ct), SiteJson.Default.OverlayState);
         Volatile.Write(ref _cached, new Cached(json, now, generation));
         return json;
     }
