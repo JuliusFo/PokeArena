@@ -7,6 +7,8 @@ tagged `vX.Y.Z` once its section is complete.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-29
+
 ### Changed
 - The leaderboard lists the streamer „außer Konkurrenz“, after user feedback:
   the streamer catches along in every boss fight and so always led it. Their

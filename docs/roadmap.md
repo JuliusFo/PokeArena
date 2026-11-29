@@ -1,8 +1,8 @@
 # Roadmap
 
 Work packages up to v1.0.0, the packages and branches after it (all released
-up to 1.10.0; the index is docs/work-packages.md), WP-09 as the next planned
-one (1.12.0, proposal) and a parked idea for version 2. Read the package before starting it and agree the plan with
+up to 1.12.0; the index is docs/work-packages.md), WP-09 as the next planned
+one (1.13.0, proposal) and a parked idea for version 2. Read the package before starting it and agree the plan with
 the user. Estimates: solo, "day" = one focused person-day; total ≈ 25–31
 days. Every package ends in a state that could run on stream.
 
@@ -631,11 +631,11 @@ Plan:
   `arten.json`, older trainer file), sample data (`beispieldaten/arten.json`
   generated from `data/pokemon.json` — base data, no player data).
 
-## Streamer „außer Konkurrenz“ (`claude/streamer-leaderboard-placement-f76175`) → next release
+## Streamer „außer Konkurrenz“ (`claude/streamer-leaderboard-placement-f76175`) → v1.12.0 (released 2026-11-29)
 
 User request 2026-11-29: the streamer always led the leaderboard (catches along in every boss fight). User pick
 „Variante 1“ from a mockup: the streamer's row stays in place without a place or trophy, the viewers rank without
-them (spec §9¹⁰). Version not decided: the next release, 1.12.0 if it goes out before WP-09 (proposal).
+them (spec §9¹⁰). Released as 1.12.0 together with the HP colours over the whole range (user decision at the release).
 
 User decision 2026-11-29 („Nein, so lassen“): the statistics page's rankings (boss participations, PvP, bad-luck
 streaks, rivalries) keep the streamer as a normal trainer.
@@ -646,7 +646,7 @@ Open questions:
 - Proposal (not confirmed): the OBS overlay lists the top five viewers without the streamer — its rank column is
   1.6 em wide, and it shows on the streamer's own picture. The overlay is not in use (CLAUDE.md §8).
 
-## WP-09 — Balancing after the first streams (≈ 2 days) → v1.12.0 (proposal)
+## WP-09 — Balancing after the first streams (≈ 2 days) → v1.13.0 (proposal)
 
 1.9.0 went to the fight log's text view and the „Einstellungen“ page (user pick
 at the release, 2026-11-22), so WP-09 and WP-12 each move up one version. The
@@ -709,7 +709,7 @@ Demo: measured win rates per NPC and boss group size, adjusted values.
   become a streamer setting, the page has to word them loosely („kurz“, „etwa
   eine halbe Stunde“) or the values have to be published in `meta.json`.
 
-## WP-12 — English website (≈ 2–3 days) → v1.13.0 (proposal)
+## WP-12 — English website (≈ 2–3 days) → v1.14.0 (proposal)
 
 Viewer feedback (2026-11-21): „Spracheinstellung zw. Deutsch und Englisch.
 Automatisch gewählt durch Browserlanguage und dann halt selbst festlegbar.
@@ -726,6 +726,9 @@ User decisions (2026-11-21):
   page takes 1.10.0, so WP-09 and this one become 1.11.0 and 1.12.0 (proposal).
   Addendum 2026-11-27: the Pokédex „Verlauf“ (a migration) takes 1.11.0 (user
   decision), so WP-09 and this one become 1.12.0 and 1.13.0 (proposal).
+  Addendum 2026-11-29: the streamer „außer Konkurrenz“ and the HP colours took
+  1.12.0 (user decision at the release), so WP-09 and this one become 1.13.0
+  and 1.14.0 (proposal).
 - Website only. Chat texts and the desktop app stay German.
 - The English site shows English species, type and NPC names (Bulbasaur,
   Fire, Brock).

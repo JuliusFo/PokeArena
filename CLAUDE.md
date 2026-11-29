@@ -1,7 +1,7 @@
 # PokeArena
 
 Working language with the user: **German**. Code, comments, commits, docs: **English**.
-Status: 2026-11-27 · v1.11.0 released (Pokédex „Verlauf“, full hit damage, trainer links and gradual HP colours on the fight page) · next WP-09 (→ 1.12.0, proposal) after a few streams
+Status: 2026-11-29 · v1.12.0 released (streamer „außer Konkurrenz“ on the leaderboard, HP colours over the whole range) · next WP-09 (→ 1.13.0, proposal) after a few streams
 
 ## 1. Where to find what
 
@@ -34,9 +34,9 @@ shows leaderboard, trainer pages and battle logs.
 ## 3. Versions and invariants
 
 Released versions and their content: `CHANGELOG.md`; which package went into which version: the table in
-`docs/work-packages.md`. Planned: 1.12.0 WP-09 balancing (proposal, version not confirmed); 1.13.0 WP-12 English website
-(after WP-09 is a user decision 2026-11-21; the version moved up twice: the user released the
-log view and settings page as 1.9.0, and the Pokédex as 1.10.0 — proposal, not confirmed); 2.0.0 parked (website and
+`docs/work-packages.md`. Planned: 1.13.0 WP-09 balancing (proposal, version not confirmed); 1.14.0 WP-12 English website
+(after WP-09 is a user decision 2026-11-21; the version moved up with every release in between, last with the
+streamer „außer Konkurrenz“ as 1.12.0 — proposal, not confirmed); 2.0.0 parked (website and
 overlay served from the bot's server, roadmap.md). The version table that stood here was cut (review 1.8.1, D1).
 
 **Invariants — never weaken:**
@@ -176,18 +176,16 @@ PokeArena.slnx
 
 Replace this section at every release or package; history belongs in CHANGELOG.md and docs/work-packages/.
 
-- Released 1.11.0 (2026-11-27): the Pokédex box's „Verlauf“ (how each specimen was got, first and latest fight per
-  seen species — migration `SeenSpeciesDates`, filled once from the fight logs), the remembered „Alle / Nur gefangene“,
-  Pokédex search fixes, the full hit damage in the fight log again, trainer links and gradual HP colours on the fight
-  page, and the desktop window that stayed empty after a restart without a remote session.
-  Until the updated bot has rewritten a trainer page, its box has no „Verlauf“.
+- Released 1.12.0 (2026-11-29): the streamer „außer Konkurrenz“ on the leaderboard (badge instead of a place, no
+  trophy, viewers rank without them; the trainer page says „außer Konkurrenz“; migration `StreamerChannel`, the id is
+  stored on the next Twitch connection; the statistics keep the streamer as a normal trainer, user decision) and HP
+  colours over the whole range (red only at 0, green only when full). Until the updated bot has connected to Twitch
+  once, the leaderboard looks as before.
   Still for the user to set by hand: the Cloudflare WAF rule and the R2 billing alert (docs/website-setup.md §2).
-- Unreleased: the streamer „außer Konkurrenz“ on the leaderboard (badge instead of place, viewers rank without them;
-  migration `StreamerChannel`, the id is stored on the next Twitch connection); the statistics keep the streamer as a normal trainer (user decision).
-- To watch after the update: „Verlauf“ rows on a real trainer page once the bot has rewritten it; whether the gradual
-  HP colours read well on stream; on stream boss win rates with the 1.8.0 rule (≈ 75 % group wins expected); whether
-  the darkened names read well on the dark page (roadmap.md).
-- Next: WP-09 balancing after a few streams (1.12.0, proposal): PvP loot preferring missing species, NPC difficulty;
-  no runtime balancing editor. After it WP-12 English website (1.13.0, proposal): language from the browser or „Einstellungen“,
+- To watch after the update: the streamer's badge on the leaderboard once the bot has connected; „Verlauf“ rows on a
+  real trainer page; whether the HP colours read well on stream; on stream boss win rates with the 1.8.0 rule (≈ 75 %
+  group wins expected); whether the darkened names read well on the dark page (roadmap.md).
+- Next: WP-09 balancing after a few streams (1.13.0, proposal): PvP loot preferring missing species, NPC difficulty;
+  no runtime balancing editor. After it WP-12 English website (1.14.0, proposal): language from the browser or „Einstellungen“,
   website only, English species/NPC names (roadmap.md). Parked for version 2: website and overlay served from the bot's server.
   Ideas go to docs/backlog.md; details in docs/roadmap.md.
