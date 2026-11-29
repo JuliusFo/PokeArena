@@ -14,7 +14,8 @@
   (clamped at 0, retry unchanged): „Ja, umsetzen“.
 - Addenda: version 1.13.0 for this change, which pushes WP-09 and WP-12 up by one (proposal, not confirmed).
 - Code review (2026-11-29): no H or M findings; user decision „Alle, Texte neu“.
-  - L1 fixed: the doc comments of `BossSettings.Cooldown` and `Cooldown.Length` still said „after a fight“.
+  - L1 fixed: the doc comments of `BossSettings.Cooldown` and `Cooldown.Length` still said „after a fight“ (second
+    pass: the first fix claimed `Length` > `Until` − fight, false after a shortening — reworded).
   - L2 fixed: chat texts #40 and #41 read as „after the fight“; now „kann der Boss schon alle 15 Minuten gerufen werden
     statt alle 30 Minuten“ and „ab dem nächsten Kampf kann der Boss wieder alle 30 Minuten gerufen werden“.
   - L3 fixed: the „Neuigkeiten“ line promised a boss every 30 minutes; now „kann … gerufen werden“, like the guide.
