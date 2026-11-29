@@ -586,7 +586,8 @@ spielt außer Konkurrenz.“ The streamer is the channel's Twitch user id, which
 the bot stores on every connection and which queues the leaderboard when it
 changes — so the row is marked also before the next connection. The OBS
 overlay lists the top five viewers without the streamer. Trainer page,
-achievements, NPCs and the statistics stay as they are.
+achievements, NPCs and the statistics stay as they are (the statistics'
+rankings keep the streamer as a normal trainer, user decision 2026-11-29).
 
 - Files are uploaded **directly per change** via the publish queue.
 - Uploads normally land within seconds, but the queue may lag (network

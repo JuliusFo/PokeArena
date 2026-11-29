@@ -26,5 +26,5 @@
   service stores on `Connected` and waits otherwise), `HomeTests` (badge, no trophy, trophies for viewers 1–3,
   hidden text, note only with a streamer row).
 - Checked in the preview: sample data light, dark and at 375 px (no horizontal scroll).
-- Open (roadmap.md): whether the statistics page's rankings (boss participations and others) should treat the
-  streamer the same way — not decided, left as they are.
+- User decision („Nein, so lassen“): the statistics page's rankings (boss participations and others) keep the
+  streamer as a normal trainer.

@@ -637,9 +637,10 @@ User request 2026-11-29: the streamer always led the leaderboard (catches along 
 „Variante 1“ from a mockup: the streamer's row stays in place without a place or trophy, the viewers rank without
 them (spec §9¹⁰). Version not decided: the next release, 1.12.0 if it goes out before WP-09 (proposal).
 
-Open questions:
-- Should the statistics page's rankings (boss participations, PvP, bad-luck streaks, rivalries) treat the streamer
-  the same way? Left as they are until the user decides.
+User decision 2026-11-29 („Nein, so lassen“): the statistics page's rankings (boss participations, PvP, bad-luck
+streaks, rivalries) keep the streamer as a normal trainer.
+
+Open question:
 - The mockup tinted the whole streamer row; built is a bar on its left edge (a tint would drop chat-coloured names
   below 4.5 : 1). Badge text „Streamer“ as in the mockup.
 
