@@ -20,6 +20,12 @@ public sealed class StreamerChannelWatcher(
     TimeProvider time,
     ILogger<StreamerChannelWatcher> log) : BackgroundService
 {
+    /// <summary>
+    /// Pause before the next try after storing failed (SQLite busy, disk): on a stable connection the next state change
+    /// can be days away (review claude/streamer-leaderboard-placement-f76175).
+    /// </summary>
+    internal static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(1);
+
     private readonly SemaphoreSlim _changed = new(0);
     private string? _remembered;
 
@@ -76,8 +82,11 @@ public sealed class StreamerChannelWatcher(
                     }
                     catch (Exception ex)
                     {
-                        // The next connection tries again; until then the leaderboard keeps the last known streamer.
-                        log.LogWarning(ex, "Remembering the streamer channel failed");
+                        // Tried again after a pause; until then the leaderboard keeps the last known streamer. State
+                        // changes meanwhile count up the semaphore and only cost a few cheap loop rounds later.
+                        log.LogWarning(ex, "Remembering the streamer channel failed, retrying in {Delay}", RetryDelay);
+                        await Task.Delay(RetryDelay, time, stoppingToken);
+                        continue;
                     }
                 }
 

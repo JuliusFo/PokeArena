@@ -80,6 +80,30 @@ public class StreamerChannelWatcherTests : IDisposable
     }
 
     [Fact]
+    public async Task The_service_tries_again_after_a_failed_store_without_a_new_connection()
+    {
+        _game.FailOutboxInserts();
+        await _watcher.StartAsync(_ct);
+        try
+        {
+            _twitch.ConnectTo("100");
+            await Eventually.TrueAsync(() => _game.Time.ActiveTimers > 0, "the retry pause is armed");
+            await using (var db = _game.OpenLive())
+            {
+                await db.Database.ExecuteSqlRawAsync("DROP TRIGGER test_fail_outbox;", _ct);
+            }
+
+            _game.Time.Advance(StreamerChannelWatcher.RetryDelay);
+
+            await Eventually.TrueAsync(() => StoredAsync().GetAwaiter().GetResult() == "100");
+        }
+        finally
+        {
+            await _watcher.StopAsync(_ct);
+        }
+    }
+
+    [Fact]
     public async Task The_service_waits_while_Twitch_is_not_connected()
     {
         await _watcher.StartAsync(_ct);
