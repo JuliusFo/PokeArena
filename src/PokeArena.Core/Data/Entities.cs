@@ -221,6 +221,21 @@ public sealed class BossCooldownReduction
 }
 
 /// <summary>
+/// The Twitch user id of the channel the bot plays in, remembered from the last connection: the leaderboard lists
+/// the streamer „außer Konkurrenz“ (spec §9) also when it is rendered before Twitch is connected. At most one row;
+/// the configuration holds only the channel's login.
+/// </summary>
+public sealed class StreamerChannel
+{
+    /// <summary>The key of the one row.</summary>
+    public const int SingleId = 1;
+
+    public int Id { get; init; } = SingleId;
+
+    public required string TwitchUserId { get; set; }
+}
+
+/// <summary>
 /// A trainer's Twitch profile picture, mirrored to the website's data host. The bytes live here, so the picture file
 /// is derived like every other site file (ADR-0003). Own table: trainer queries never load the blob.
 /// </summary>

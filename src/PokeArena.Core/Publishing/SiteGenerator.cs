@@ -107,10 +107,12 @@ public sealed class SiteGenerator(SpeciesCatalog species, NpcCatalog npcs)
 
     /// <summary>
     /// Every trainer, ranked by distinct species, then all specimens, then earliest attainment: the moment the
-    /// trainer last completed the set of species they own now (spec §9).
+    /// trainer last completed the set of species they own now (spec §9). The streamer keeps their position but plays
+    /// „außer Konkurrenz“: rank 0, and the viewers' ranks count without them.
     /// </summary>
     public async Task<Leaderboard> LeaderboardAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct)
     {
+        var streamerId = await db.StreamerChannels.AsNoTracking().Select(c => c.TwitchUserId).FirstOrDefaultAsync(ct);
         var trainers = await db.Trainers.AsNoTracking()
             .Select(t => new
             {
@@ -138,16 +140,24 @@ public sealed class SiteGenerator(SpeciesCatalog species, NpcCatalog npcs)
             .ThenByDescending(t => t.Total)
             .ThenBy(t => t.Attained)
             .ThenBy(t => t.TwitchUserId, StringComparer.Ordinal)
-            .Select((t, i) => new LeaderboardEntry(
-                i + 1,
+            .ToList();
+        var entries = new List<LeaderboardEntry>(ranked.Count);
+        var rank = 0;
+        foreach (var t in ranked)
+        {
+            var isStreamer = t.TwitchUserId == streamerId;
+            entries.Add(new LeaderboardEntry(
+                isStreamer ? 0 : ++rank,
                 t.TwitchUserId,
                 t.DisplayName,
                 t.Distinct,
                 t.Total,
                 t.ChatColor,
-                SitePaths.TryProfileImage(t.TwitchUserId, t.ImageType)))
-            .ToList();
-        return new Leaderboard(now, ranked.Count, ranked);
+                SitePaths.TryProfileImage(t.TwitchUserId, t.ImageType),
+                isStreamer));
+        }
+
+        return new Leaderboard(now, entries.Count, entries);
     }
 
     /// <summary>
@@ -267,12 +277,15 @@ public sealed class SiteGenerator(SpeciesCatalog species, NpcCatalog npcs)
             .Select(x => make(1 + values.Count(v => v > value(x)), x))];
     }
 
-    /// <summary>The local OBS overlay: latest fight and the top of the leaderboard.</summary>
+    /// <summary>
+    /// The local OBS overlay: latest fight and the top of the leaderboard — viewers only: the overlay is on the
+    /// streamer's own picture, and its narrow rank column has no room for „Streamer“.
+    /// </summary>
     public async Task<OverlayState> OverlayAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct)
     {
         var latest = await LatestBattlesAsync(db, b => true, 1, ct);
         var leaderboard = await LeaderboardAsync(db, now, ct);
-        return new OverlayState(latest.FirstOrDefault(), [.. leaderboard.Entries.Take(OverlayTopSize)]);
+        return new OverlayState(latest.FirstOrDefault(), [.. leaderboard.Entries.Where(e => !e.IsStreamer).Take(OverlayTopSize)]);
     }
 
     private async Task<TrainerPage?> TrainerAsync(PokeArenaDb db, string trainerId, DateTimeOffset now, CancellationToken ct)

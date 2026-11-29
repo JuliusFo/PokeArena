@@ -19,8 +19,11 @@ public sealed record Leaderboard(DateTimeOffset UpdatedAt, int PlayerCount, IRea
 /// <param name="Distinct">Distinct species owned — the ranking value.</param>
 /// <param name="Total">All specimens owned, duplicates included.</param>
 /// <param name="Color">Twitch chat colour (<c>#RRGGBB</c>) as picked; null if unknown and in older files.</param>
+/// <param name="Rank">Place among the viewers, from 1; 0 for the streamer (<paramref name="IsStreamer"/>).</param>
 /// <param name="ProfileImage">The mirrored Twitch profile picture as in <see cref="TrainerPage.ProfileImage"/>; null
 /// without one and in older files (feat/leaderboard-profile-colours).</param>
+/// <param name="IsStreamer">The channel's own account: listed where its numbers put it, but „außer Konkurrenz“ — no
+/// place, no trophy, and the viewers' places count without it (spec §9). False in older files.</param>
 public sealed record LeaderboardEntry(
     int Rank,
     string TrainerId,
@@ -28,7 +31,8 @@ public sealed record LeaderboardEntry(
     int Distinct,
     int Total,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ProfileImage = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ProfileImage = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool IsStreamer = false);
 
 /// <summary>The kind of a fight — in the site JSON and, stored as text, in the bot's database (review 1.0.3, B2).</summary>
 public enum BattleKind

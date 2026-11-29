@@ -33,6 +33,72 @@ public class SiteGeneratorTests : IDisposable
     }
 
     [Fact]
+    public async Task The_streamer_keeps_their_position_without_a_rank_and_the_viewers_rank_without_them()
+    {
+        await AddTrainerAsync("1", "Viewer", (1, 0), (2, 0));
+        await AddTrainerAsync("2", "Streamer", (1, 0), (2, 0), (3, 0));
+        await AddTrainerAsync("3", "Other", (1, 0));
+        await RememberStreamerAsync("2");
+
+        var leaderboard = await LeaderboardAsync();
+
+        Assert.Equal(
+            [
+                new LeaderboardEntry(0, "2", "Streamer", 3, 3, IsStreamer: true),
+                new LeaderboardEntry(1, "1", "Viewer", 2, 2),
+                new LeaderboardEntry(2, "3", "Other", 1, 1),
+            ],
+            leaderboard.Entries);
+        Assert.Equal(3, leaderboard.PlayerCount);
+    }
+
+    [Fact]
+    public async Task A_streamer_behind_viewers_keeps_their_position_too()
+    {
+        await AddTrainerAsync("1", "Viewer", (1, 0), (2, 0));
+        await AddTrainerAsync("2", "Streamer", (1, 0));
+        await AddTrainerAsync("3", "Last", (1, 1));
+        await RememberStreamerAsync("2");
+
+        var leaderboard = await LeaderboardAsync();
+
+        Assert.Equal([1, 0, 2], leaderboard.Entries.Select(e => e.Rank));
+        Assert.Equal(["1", "2", "3"], leaderboard.Entries.Select(e => e.TrainerId));
+    }
+
+    [Fact]
+    public async Task The_overlay_shows_the_top_viewers_without_the_streamer()
+    {
+        for (var i = 1; i <= SiteGenerator.OverlayTopSize + 1; i++)
+        {
+            await AddTrainerAsync(i.ToString(), "T" + i, [.. Enumerable.Range(1, 10 - i).Select(s => (s, 0))]);
+        }
+
+        await RememberStreamerAsync("1");
+
+        await using var db = _game.OpenLive();
+        var overlay = await _generator.OverlayAsync(db, Start, _ct);
+
+        Assert.Equal(["2", "3", "4", "5", "6"], overlay.Top.Select(e => e.TrainerId));
+        Assert.Equal([1, 2, 3, 4, 5], overlay.Top.Select(e => e.Rank));
+    }
+
+    [Fact]
+    public async Task The_streamer_flag_is_left_out_of_viewers_entries_in_the_file()
+    {
+        await AddTrainerAsync("1", "Viewer", (1, 0));
+        await AddTrainerAsync("2", "Streamer", (1, 0), (2, 0));
+        await RememberStreamerAsync("2");
+
+        await using var db = _game.OpenLive();
+        var file = await _generator.RenderAsync(db, SitePaths.Leaderboard, Start, _ct);
+        var entries = JsonDocument.Parse(file!.Content).RootElement.GetProperty("entries");
+
+        Assert.True(entries[0].GetProperty("isStreamer").GetBoolean());
+        Assert.False(entries[1].TryGetProperty("isStreamer", out _));
+    }
+
+    [Fact]
     public async Task Leaderboard_and_trainer_page_carry_chat_colour_and_profile_picture()
     {
         await AddTrainerAsync("1", "Ash", (1, 0));
@@ -436,6 +502,13 @@ public class SiteGeneratorTests : IDisposable
     {
         await using var db = _game.OpenLive();
         return await _generator.LeaderboardAsync(db, Start, _ct);
+    }
+
+    private async Task RememberStreamerAsync(string id)
+    {
+        await using var db = _game.OpenLive();
+        db.StreamerChannels.Add(new StreamerChannel { TwitchUserId = id });
+        await db.SaveChangesAsync(_ct);
     }
 
     /// <param name="specimens">Species id and the minute after <see cref="Start"/> the trainer got it.</param>

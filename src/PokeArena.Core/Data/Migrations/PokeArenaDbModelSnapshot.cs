@@ -259,6 +259,21 @@ namespace PokeArena.Core.Data.Migrations
                     b.ToTable("Specimens");
                 });
 
+            modelBuilder.Entity("PokeArena.Core.Data.StreamerChannel", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TwitchUserId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StreamerChannels");
+                });
+
             modelBuilder.Entity("PokeArena.Core.Data.Trainer", b =>
                 {
                     b.Property<string>("TwitchUserId")

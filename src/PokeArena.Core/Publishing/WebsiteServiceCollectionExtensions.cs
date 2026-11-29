@@ -22,6 +22,7 @@ public static class WebsiteServiceCollectionExtensions
         services.AddHostedService(sp => sp.GetRequiredService<SitePublishWorker>());
         services.AddHostedService<ProfileImageRefresher>();
         services.AddHostedService<RepublishAfterUpdate>();
+        services.AddHostedService<StreamerChannelWatcher>();
         services.AddSingleton<IChatCommand, ArenaCommand>();
         return services;
     }

@@ -25,6 +25,8 @@ public sealed class PokeArenaDb(DbContextOptions<PokeArenaDb> options) : DbConte
 
     public DbSet<PublishQueueItem> PublishQueue => Set<PublishQueueItem>();
 
+    public DbSet<StreamerChannel> StreamerChannels => Set<StreamerChannel>();
+
     public DbSet<TrainerProfileImage> ProfileImages => Set<TrainerProfileImage>();
 
     public DbSet<SeenSpecies> SeenSpecies => Set<SeenSpecies>();
@@ -98,6 +100,13 @@ public sealed class PokeArenaDb(DbContextOptions<PokeArenaDb> options) : DbConte
         {
             reduction.HasKey(r => r.Id);
             reduction.Property(r => r.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<StreamerChannel>(channel =>
+        {
+            channel.HasKey(c => c.Id);
+            channel.Property(c => c.Id).ValueGeneratedNever();
+            channel.Property(c => c.TwitchUserId).HasMaxLength(32);
         });
 
         modelBuilder.Entity<PublishQueueItem>(item =>
