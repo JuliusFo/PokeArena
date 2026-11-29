@@ -25,7 +25,7 @@ public sealed class OverlayServerTests : IAsyncDisposable
         var connectionString = $"Data Source=overlay-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
         _keeper = new SqliteConnection(connectionString);
         _keeper.Open();
-        _database = new GameDatabase(connectionString, new DryRunMode(), NullLogger<GameDatabase>.Instance);
+        _database = new GameDatabase(connectionString, _dryRun, NullLogger<GameDatabase>.Instance);
         _database.MigrateLiveAsync(_ct).GetAwaiter().GetResult();
         var species = SpeciesCatalog.Load(Path.Combine(AppContext.BaseDirectory, "data", "pokemon.json"));
         var npcs = NpcCatalog.Load(Path.Combine(AppContext.BaseDirectory, "data", "npcs.json"), species);
@@ -35,6 +35,7 @@ public sealed class OverlayServerTests : IAsyncDisposable
     }
 
     private readonly OverlayStatus _status = new();
+    private readonly DryRunMode _dryRun = new();
     private readonly TrainerService _trainers;
     private readonly BattleService _battles;
 
@@ -77,6 +78,48 @@ public sealed class OverlayServerTests : IAsyncDisposable
         var fresh = JsonSerializer.Deserialize(await http.GetStringAsync(options.Url + "/state", _ct), SiteJson.Default.OverlayState)!;
         Assert.Equal(1, cached.Top[0].Distinct);
         Assert.Equal(2, fresh.Top[0].Distinct);
+        await server.StopAsync(_ct);
+    }
+
+    [Fact]
+    public async Task In_the_dry_run_the_streamer_comes_from_the_live_database()
+    {
+        // The watcher stores the channel only in the live database; the sandbox never gets the row (review
+        // claude/streamer-leaderboard-placement-f76175).
+        await using (var live = _database.OpenLive())
+        {
+            live.StreamerChannels.Add(new StreamerChannel { TwitchUserId = "1" });
+            await live.SaveChangesAsync(_ct);
+        }
+
+        _dryRun.Enabled = true;
+        await using (var sandbox = _database.Open())
+        {
+            sandbox.Trainers.Add(new Trainer
+            {
+                TwitchUserId = "1",
+                DisplayName = "Streamer",
+                Login = "streamer",
+                Specimens = [new Specimen { TrainerId = "1", SpeciesId = 25, IsStarter = true }, new Specimen { TrainerId = "1", SpeciesId = 4 }],
+            });
+            sandbox.Trainers.Add(new Trainer
+            {
+                TwitchUserId = "2",
+                DisplayName = "Ash",
+                Login = "ash",
+                Specimens = [new Specimen { TrainerId = "2", SpeciesId = 1, IsStarter = true }],
+            });
+            await sandbox.SaveChangesAsync(_ct);
+        }
+
+        var options = new OverlayOptions { Port = FreePort() };
+        await using var server = Server(options);
+        await server.StartAsync(_ct);
+        using var http = new HttpClient();
+
+        var state = JsonSerializer.Deserialize(await http.GetStringAsync(options.Url + "/state", _ct), SiteJson.Default.OverlayState)!;
+
+        Assert.Equal([new LeaderboardEntry(1, "2", "Ash", 1, 1)], state.Top);
         await server.StopAsync(_ct);
     }
 
