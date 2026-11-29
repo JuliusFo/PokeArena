@@ -424,7 +424,7 @@ on the first start of a new version — upload only, nothing deleted, marker
 
 | File                       | Content                                              |
 |----------------------------|------------------------------------------------------|
-| `rangliste.json`           | rank⁸, display name, distinct count, total count, player count, timestamp; per trainer the chat colour and the path of the profile picture⁷. Sort: distinct desc, then total desc, then earliest attainment¹, then Twitch user id |
+| `rangliste.json`           | rank⁸, display name, distinct count, total count, player count, timestamp; per trainer the chat colour and the path of the profile picture⁷; the streamer marked¹⁰. Sort: distinct desc, then total desc, then earliest attainment¹, then Twitch user id |
 | `trainer/<twitch-id>.json` | pokedex (species + count), the species seen but not owned⁹, achievements, recent fights, stats, the path of the profile picture⁶, the chat colour⁷ |
 | `kampf/<id>.json`          | participants, teams, log lines, result, loot, seed; per fighter its HP left and whether it was sent in², its owner's chat colour³ and the damage it dealt⁴; the log lines also in parts that name their fighter³ |
 | `kaempfe.json`             | last N fights for an index page                      |
@@ -546,7 +546,7 @@ decision „Ohne Kampfliste“, backlog).
 show a small gold, silver and bronze trophy before the rank number, drawn by
 the site itself (no emoji, no official asset, ADR-0008). Ranks are unique —
 the Twitch user id breaks any remaining tie — so at most three trainers get
-one.
+one. The streamer gets none (¹⁰).
 
 ⁹ Pokédex on the trainer page (viewer idea 2026-11-22, user decisions
 2026-11-23, roadmap.md): a list of all 151 species in its own scrolling box,
@@ -575,6 +575,18 @@ gesehen“ and „Zuletzt gesehen“ instead, or only „Gesehen“ when both ar
 same fight. Every date links its fight. The bot keeps the first and the
 latest fight per seen species (filled once from the stored logs on the first
 start with it); a trainer file from an older bot has no „Verlauf“.
+
+¹⁰ The streamer „außer Konkurrenz“ (user request 2026-11-29, mockup „Variante
+1“): the streamer catches along in every boss fight and so always led the
+leaderboard. Their row stays where their numbers put it, but shows a
+„Streamer“ badge instead of a place, no trophy, and a bar on its left edge;
+the viewers' places and trophies count without the streamer (the best viewer
+is „1“ even below the streamer). The note above the table adds „Der Streamer
+spielt außer Konkurrenz.“ The streamer is the channel's Twitch user id, which
+the bot stores on every connection and which queues the leaderboard when it
+changes — so the row is marked also before the next connection. The OBS
+overlay lists the top five viewers without the streamer. Trainer page,
+achievements, NPCs and the statistics stay as they are.
 
 - Files are uploaded **directly per change** via the publish queue.
 - Uploads normally land within seconds, but the queue may lag (network

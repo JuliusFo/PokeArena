@@ -46,6 +46,8 @@ Public website, Blazor WebAssembly on GitHub Pages (spec §9). Visitors are casu
 - Every trainer link goes through `Services/TrainerLinks.Href` (escaped, none for an empty id). A fight card's heading
   links only through `TrainerLinks.OfSide` (not in a boss fight — the group is named „Trainer“, like a viewer may be;
   one id, every owner = the side name); otherwise each row links its owner (review claude/kampf-trainer-link-3fc5e0).
+- The streamer's leaderboard row (`IsStreamer`, rank 0) gets a badge and a left-edge bar, never a row background:
+  chat-coloured names are darkened to 4.5 : 1 on white exactly, any tint drops them below (claude/streamer-leaderboard-placement-f76175).
 - Leaderboard trophies (ranks 1–3) are an own inline SVG (`Shared/Trophy.razor`), never emoji (they differ per system)
   or image files; the stroke-only handles take the metal on the dark page (claude/ranking-trophy-icons-458526).
 - A fighter row is `.who` (species + owner, wraps, `flex: 1 1 0`, never `min-width: 0` — the name would cover the

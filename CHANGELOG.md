@@ -7,6 +7,16 @@ tagged `vX.Y.Z` once its section is complete.
 
 ## [Unreleased]
 
+### Changed
+- The leaderboard lists the streamer „außer Konkurrenz“, after user feedback:
+  the streamer catches along in every boss fight and so always led it. Their
+  row stays where their numbers put it, with a „Streamer“ badge instead of a
+  place and no trophy; places and trophies go to the viewers only (the best
+  viewer is „1“). The bot stores the channel's Twitch user id on every
+  connection (migration `StreamerChannel`) and republishes the leaderboard
+  when it changes. The OBS overlay lists the top five viewers. Until the
+  updated bot has connected once, the leaderboard looks as before.
+
 ## [1.11.0] - 2026-11-27
 
 ### Added

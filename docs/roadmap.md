@@ -631,6 +631,18 @@ Plan:
   `arten.json`, older trainer file), sample data (`beispieldaten/arten.json`
   generated from `data/pokemon.json` — base data, no player data).
 
+## Streamer „außer Konkurrenz“ (`claude/streamer-leaderboard-placement-f76175`) → next release
+
+User request 2026-11-29: the streamer always led the leaderboard (catches along in every boss fight). User pick
+„Variante 1“ from a mockup: the streamer's row stays in place without a place or trophy, the viewers rank without
+them (spec §9¹⁰). Version not decided: the next release, 1.12.0 if it goes out before WP-09 (proposal).
+
+Open questions:
+- Should the statistics page's rankings (boss participations, PvP, bad-luck streaks, rivalries) treat the streamer
+  the same way? Left as they are until the user decides.
+- The mockup tinted the whole streamer row; built is a bar on its left edge (a tint would drop chat-coloured names
+  below 4.5 : 1). Badge text „Streamer“ as in the mockup.
+
 ## WP-09 — Balancing after the first streams (≈ 2 days) → v1.12.0 (proposal)
 
 1.9.0 went to the fight log's text view and the „Einstellungen“ page (user pick

@@ -182,6 +182,8 @@ Replace this section at every release or package; history belongs in CHANGELOG.m
   page, and the desktop window that stayed empty after a restart without a remote session.
   Until the updated bot has rewritten a trainer page, its box has no „Verlauf“.
   Still for the user to set by hand: the Cloudflare WAF rule and the R2 billing alert (docs/website-setup.md §2).
+- Unreleased: the streamer „außer Konkurrenz“ on the leaderboard (badge instead of place, viewers rank without them;
+  migration `StreamerChannel`, the id is stored on the next Twitch connection). Open: the statistics' rankings (roadmap.md).
 - To watch after the update: „Verlauf“ rows on a real trainer page once the bot has rewritten it; whether the gradual
   HP colours read well on stream; on stream boss win rates with the 1.8.0 rule (≈ 75 % group wins expected); whether
   the darkened names read well on the dark page (roadmap.md).
