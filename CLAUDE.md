@@ -182,6 +182,8 @@ Replace this section at every release or package; history belongs in CHANGELOG.m
   colours over the whole range (red only at 0, green only when full). Until the updated bot has connected to Twitch
   once, the leaderboard looks as before.
   Still for the user to set by hand: the Cloudflare WAF rule and the R2 billing alert (docs/website-setup.md §2).
+- Unreleased on main after merge: the boss cooldown counts from the lobby's start (30 minutes from call to call, user
+  decision 2026-11-29) — as 1.13.0 this would push WP-09 and WP-12 up by one (proposal, not confirmed).
 - To watch after the update: the streamer's badge on the leaderboard once the bot has connected; „Verlauf“ rows on a
   real trainer page; whether the HP colours read well on stream; on stream boss win rates with the 1.8.0 rule (≈ 75 %
   group wins expected); whether the darkened names read well on the dark page (roadmap.md).

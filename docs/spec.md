@@ -143,8 +143,12 @@ possible, so no artificial pacing):
 - All participant Pokemon faint first → the boss escapes, nobody catches.
 - Chat output: start message, result summary (who caught / boss escaped) and
   the battle-log link. The global cooldown (`BossCooldownMinutes`, default 30)
-  starts when the encounter **ends**. Mods can shorten it for a while with
-  `!bosscooldown` (§8).
+  counts from the moment the lobby **opened** (since 1.13.0, user decision
+  2026-11-29; until then from the end of the encounter, so countdown and late
+  joins came on top): `BossCooldownMinutes` is the time between two `!boss`
+  calls, and countdown and late joins use up part of it. A cooldown shorter
+  than the lobby ends with the fight — the boss is ready again right away.
+  Mods can shorten it for a while with `!bosscooldown` (§8).
 - When that cooldown runs out, the bot announces „Der Boss ist wieder bereit –
   schreibt !boss, um ihn zu rufen!“ (since 1.0.3). Not after the short
   retry cooldown of a failed lobby, not after `!bossreset` (it announces
@@ -338,8 +342,9 @@ Used by boss, PvP and NPC fights.
 `!bosscooldown` (since 1.5.0, user decisions 2026-11-10): for `<Min>` minutes
 (1–1440, i.e. at most 24 hours, by the clock — the stream ending does not stop
 it) the boss cooldown after a fight is `[CD]` minutes (1 to
-`BossCooldownMinutes` − 1), by default half of `BossCooldownMinutes`. What
-counts is the moment the fight ends. A new call replaces the running
+`BossCooldownMinutes` − 1), by default half of `BossCooldownMinutes`, counted
+from the lobby's start like the normal one (§4). Whether a fight gets it is
+decided by the moment the fight ends. A new call replaces the running
 reduction; `!bosscooldown aus` (or `0`) ends it early, a cooldown already
 running then keeps its length. A fight's cooldown already running when the
 reduction starts shrinks by the factor new length / its own length (20 minutes

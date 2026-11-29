@@ -29,7 +29,9 @@
   (review feat/trainer-profile-image).
 - The `boss` cooldown row is shared by a fight's cooldown and the failed-lobby retry; only `Cooldown.Length` (null for the
   retry) tells them apart and gives the length to shrink from — never derive it from `Until` or the current settings
-  (review feat/boss-cooldown-reduced).
+  (review feat/boss-cooldown-reduced). A fight's cooldown counts from `Lobby.OpenedAt`, so it can already be over when
+  the fight ends (`Until` = the fight) — a timer to such an end must not pass a negative span to `Task.Delay`, it throws
+  (claude/boss-cooldown-calculation-e425c1).
 - Database access only through `GameDatabase.Open()` (one short-lived context per unit of work, `await using`):
   it picks the live database or the dry-run sandbox. Never cache a `PokeArenaDb` or a connection string.
 - `DateTimeOffset` is stored as UTC ticks (`ConfigureConventions`); SQLite cannot compare or sort it otherwise.
