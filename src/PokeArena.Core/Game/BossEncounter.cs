@@ -361,7 +361,7 @@ public sealed class BossEncounter(
         await db.SaveChangesAsync(ct);
         log.LogInformation("Boss cooldown reduced to {Cooldown} for {Duration}", cooldown, duration);
 
-        var text = $"Boss-Cooldown verkürzt: Für {ChatText.Duration(duration)} ist der Boss schon nach {ChatText.Duration(cooldown)} wieder bereit statt nach {ChatText.Duration(settings.Cooldown)}.";
+        var text = $"Boss-Cooldown verkürzt: Für {ChatText.Duration(duration)} kann der Boss schon alle {ChatText.Duration(cooldown)} gerufen werden statt alle {ChatText.Duration(settings.Cooldown)}.";
         if (shortened is { } end)
         {
             text += $" Der nächste Boss kann schon in {ChatText.Duration(end - now)} gerufen werden.";
@@ -388,7 +388,7 @@ public sealed class BossEncounter(
         }
 
         log.LogInformation("Boss cooldown reduction ended");
-        chat.Send($"Die Verkürzung ist vorbei – nach dem nächsten Kampf braucht der Boss wieder {ChatText.Duration(settings.Cooldown)}.");
+        chat.Send($"Die Verkürzung ist vorbei – ab dem nächsten Kampf kann der Boss wieder alle {ChatText.Duration(settings.Cooldown)} gerufen werden.");
         return true;
     }
 
