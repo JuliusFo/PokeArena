@@ -54,7 +54,7 @@ public class StreamerChannelWatcherTests : IDisposable
     }
 
     [Fact]
-    public async Task Queue_and_channel_are_one_transaction()
+    public async Task A_failed_queue_insert_leaves_no_channel_behind()
     {
         _game.FailOutboxInserts();
 
