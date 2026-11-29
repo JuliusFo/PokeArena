@@ -12,9 +12,14 @@
 - User decisions: the user noticed „30 Minuten Boss-Cooldown … eigentlich sind es dann 32 Minuten+X“ and proposed
   the cooldown be „die Eingestellte Zeit … Minus die Countdown+X Zeit“; on the proposal „ab Lobby-Start zählen“
   (clamped at 0, retry unchanged): „Ja, umsetzen“.
-- Addenda: version 1.13.0 for this change, which pushes WP-09 and WP-12 up by one (proposal, not confirmed). Chat
-  texts unchanged: „nach dem nächsten Kampf braucht der Boss wieder 30 Minuten“ (`!bosscooldown aus`) still reads
-  right as „30 Minuten von Ruf zu Ruf“ (proposal, not confirmed).
+- Addenda: version 1.13.0 for this change, which pushes WP-09 and WP-12 up by one (proposal, not confirmed).
+- Code review (2026-11-29): no H or M findings; user decision „Alle, Texte neu“.
+  - L1 fixed: the doc comments of `BossSettings.Cooldown` and `Cooldown.Length` still said „after a fight“.
+  - L2 fixed: chat texts #40 and #41 read as „after the fight“; now „kann der Boss schon alle 15 Minuten gerufen werden
+    statt alle 30 Minuten“ and „ab dem nächsten Kampf kann der Boss wieder alle 30 Minuten gerufen werden“.
+  - L3 fixed: the „Neuigkeiten“ line promised a boss every 30 minutes; now „kann … gerufen werden“, like the guide.
+  - L4 fixed: the shorter-than-the-lobby test advances the clock on every reading, so it fails without the
+    negative-delay guard (checked); the late-join test asserts nothing is ready one second before 30:00.
 - Pitfalls: `Task.Delay` with a negative span other than −1 ms throws; any timer whose end can already have passed
   needs a guard.
 - Deliberately not done: the time between „Der Boss ist wieder bereit“ and the next `!boss` still adds to the cycle —
