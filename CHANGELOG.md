@@ -14,8 +14,9 @@ tagged `vX.Y.Z` once its section is complete.
   place and no trophy; places and trophies go to the viewers only (the best
   viewer is „1“). The bot stores the channel's Twitch user id on every
   connection (migration `StreamerChannel`) and republishes the leaderboard
-  when it changes. The OBS overlay lists the top five viewers. Until the
-  updated bot has connected once, the leaderboard looks as before.
+  when it changes. The OBS overlay lists the top five viewers without the
+  streamer (proposal, not confirmed). Until the updated bot has connected
+  once, the leaderboard looks as before.
 
 ## [1.11.0] - 2026-11-27
 

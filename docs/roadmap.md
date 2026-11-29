@@ -640,9 +640,11 @@ them (spec §9¹⁰). Version not decided: the next release, 1.12.0 if it goes o
 User decision 2026-11-29 („Nein, so lassen“): the statistics page's rankings (boss participations, PvP, bad-luck
 streaks, rivalries) keep the streamer as a normal trainer.
 
-Open question:
+Open questions:
 - The mockup tinted the whole streamer row; built is a bar on its left edge (a tint would drop chat-coloured names
   below 4.5 : 1). Badge text „Streamer“ as in the mockup.
+- Proposal (not confirmed): the OBS overlay lists the top five viewers without the streamer — its rank column is
+  1.6 em wide, and it shows on the streamer's own picture. The overlay is not in use (CLAUDE.md §8).
 
 ## WP-09 — Balancing after the first streams (≈ 2 days) → v1.12.0 (proposal)
 

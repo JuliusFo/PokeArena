@@ -71,8 +71,10 @@
 - Anything that runs without a human decision (e.g. `RepublishAfterUpdate`) only queues the database's own files —
   never the bucket listing that deletes what the database does not know: a wrong data directory would empty the site
   (review R2).
-- The publish worker, backups and `ProfileImageRefresher` read `GameDatabase.OpenLive()` — the only exceptions to
-  `Open()`: the sandbox is never published, and pictures belong to the live trainers (feat/trainer-profile-image).
+- The publish worker, backups, `ProfileImageRefresher` and `StreamerChannelWatcher` read `GameDatabase.OpenLive()` — the
+  only exceptions to `Open()`: the sandbox is never published, pictures belong to the live trainers
+  (feat/trainer-profile-image), and the sandbox never gets the streamer's id — whoever needs it during the dry run (the
+  overlay) reads it with `SiteGenerator.StreamerIdAsync` from `OpenLive()` (review claude/streamer-leaderboard-placement-f76175).
   A path from a stored `ContentType` goes through `SitePaths.TryProfileImage` (an unknown format is no picture, never
   an exception); a picture that goes queues `SitePaths.AllProfileImages` (review feat/leaderboard-profile-colours).
 - Live gate (WP-07): `CommandProcessor` drops real messages while `StreamStatus.AcceptsCommands` is false — new
