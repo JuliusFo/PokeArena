@@ -18,7 +18,12 @@
     </div>
     <p class="muted">
         Dabei seit @Format.Date(trainer.RegisteredAt)
-        @if (_rank is { } rank)
+        @if (_isStreamer)
+        {
+            @* The streamer has no place (rank 0), spec §9¹⁰. *@
+            <text> · außer Konkurrenz in der </text><a href="">Rangliste</a>
+        }
+        else if (_rank is { } rank)
         {
             <text> · Platz @rank in der </text><a href="">Rangliste</a>
         }
@@ -74,6 +79,7 @@ else
     private TrainerPage? _trainer;
     private SpeciesList? _species;
     private int? _rank;
+    private bool _isStreamer;
     private bool _missing;
     private bool _failed;
 
@@ -93,6 +99,7 @@ else
             var entry = leaderboard?.Entries.FirstOrDefault(e => e.TrainerId == Key)
                 ?? leaderboard?.Entries.FirstOrDefault(e => string.Equals(e.DisplayName, Key, StringComparison.OrdinalIgnoreCase));
             _rank = entry?.Rank;
+            _isStreamer = entry?.IsStreamer == true;
             var trainer = await Data.TrainerAsync(entry?.TrainerId ?? Key, _stop.Token);
             _species = await species;
             _trainer = trainer;

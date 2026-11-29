@@ -35,6 +35,21 @@ public class TrainerPageTests : WebTestContext
         Assert.Equal("kampf/9", cut.Find(".chip-badge a").GetAttribute("href"));
     }
 
+    [Fact]
+    public void The_streamer_page_names_no_place()
+    {
+        Put(SitePaths.Leaderboard, new Leaderboard(Now, 1, [new(0, "11", "Anna", 1, 2, IsStreamer: true)]), SiteJson.Default.Leaderboard);
+        Put(
+            SitePaths.Trainer("11"),
+            new TrainerPage("11", "Anna", Now, Now, 1, 2, 3, 5, 4, [new(Bisasam, 2, true)], [], [], []),
+            SiteJson.Default.TrainerPage);
+
+        var cut = Render<Trainer>(p => p.Add(t => t.Key, "11"));
+
+        cut.WaitForAssertion(() => Assert.Contains("außer Konkurrenz in der", cut.Markup));
+        Assert.DoesNotContain("Platz", cut.Find("p.muted").TextContent);
+    }
+
     [Theory]
     [InlineData("profilbild/11.png", "https://daten.example/profilbild/11.png")]
     [InlineData("profilbild/11.jpg", "https://daten.example/profilbild/11.jpg")]
