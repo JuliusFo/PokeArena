@@ -356,9 +356,11 @@ public class TwitchConnectionTests
         await Eventually.TrueAsync(() => _http.RequestsTo(Helix + "streams").Count() == 1);
         Assert.False(_stream.IsLive);
 
-        _time.Advance(TwitchConnection.StartRecheckInterval);
+        // In steps: the recheck arms its timer only after the session has started, which can be just after the first
+        // request is recorded — one big step before that skipped the timer and failed about every third run.
+        await AdvanceUntilAsync(() => _stream.IsLive, TimeSpan.FromSeconds(30));
 
-        await Eventually.TrueAsync(() => _stream.IsLive);
+        Assert.Equal(2, _http.RequestsTo(Helix + "streams").Count());
         await _connection.DisconnectAsync();
     }
 
@@ -380,10 +382,9 @@ public class TwitchConnectionTests
         // Helix still says live minutes after the offline event: the event wins. Had the first recheck set the
         // channel live, the rechecks would stop and there would be no third request.
         _http.On(HttpMethod.Get, Helix + "streams", HttpStatusCode.OK, """{"data":[{"id":"s-1","user_id":"42","type":"live"}]}""");
-        _time.Advance(TwitchConnection.StartRecheckInterval);
-        await Eventually.TrueAsync(() => _http.RequestsTo(Helix + "streams").Count() == 2);
-        _time.Advance(TwitchConnection.StartRecheckInterval);
-        await Eventually.TrueAsync(() => _http.RequestsTo(Helix + "streams").Count() == 3);
+        // In steps, like the recheck test above: a timer armed after a big step would never fire.
+        await AdvanceUntilAsync(() => _http.RequestsTo(Helix + "streams").Count() == 2, TimeSpan.FromSeconds(30));
+        await AdvanceUntilAsync(() => _http.RequestsTo(Helix + "streams").Count() == 3, TimeSpan.FromSeconds(30));
 
         Assert.False(_stream.IsLive);
         await _connection.DisconnectAsync();
