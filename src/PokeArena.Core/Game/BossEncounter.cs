@@ -11,8 +11,8 @@ namespace PokeArena.Core.Game;
 
 /// <summary>
 /// The boss encounter (spec §4): idle → <c>!boss</c> opens a lobby → countdown, others join → the fight resolves
-/// instantly → cooldown. Runs only on the command queue (commands and <see cref="QueuedWork"/>), so the lobby
-/// needs no lock. The cooldown is stored in the database and survives a restart; an open lobby does not.
+/// instantly → cooldown, counted from the lobby's start. Runs only on the command queue (commands and
+/// <see cref="QueuedWork"/>), so the lobby needs no lock. The cooldown is stored in the database and survives a restart; an open lobby does not.
 /// In the dry run cooldowns are skipped, so the streamer can test again right away. When the cooldown after a
 /// fight runs out, the chat hears that the boss is ready again — unless the app was restarted meanwhile.
 /// </summary>
@@ -87,7 +87,7 @@ public sealed class BossEncounter(
             return;
         }
 
-        var lobby = new Lobby(++_lobbyNumber, message.IsSimulated, now + settings.Countdown);
+        var lobby = new Lobby(++_lobbyNumber, message.IsSimulated, now, now + settings.Countdown);
         lobby.Join(message.UserId, message.DisplayName);
         _lobby = lobby;
         log.LogInformation("Boss lobby {Number} opened by {UserId}", lobby.Number, message.UserId);
@@ -232,8 +232,10 @@ public sealed class BossEncounter(
 
         var achievements = await Achievements.UnlockNewAsync(db, [.. catchers.Select(c => c.UserId)], npcs, now, ct);
         await SiteOutbox.EnqueueAsync(db, SiteOutbox.ForBattle(battle.Id, participants.Select(p => p.Member.UserId)), now, ct);
+        // The cooldown counts from the lobby's start, so BossCooldownMinutes is the time between two calls; countdown and
+        // late joins use up part of it (user decision 2026-11-29). A cooldown shorter than the lobby ends with the fight.
         var cooldown = await CooldownLengthAsync(db, now, ct);
-        var cooldownUntil = now + cooldown;
+        var cooldownUntil = lobby.OpenedAt + cooldown > now ? lobby.OpenedAt + cooldown : now;
         if (!lobby.IsSimulated)
         {
             await SetCooldownAsync(db, cooldownUntil, cooldown, ct);
@@ -276,7 +278,13 @@ public sealed class BossEncounter(
     {
         try
         {
-            await Task.Delay(until - time.GetUtcNow(), time, ct);
+            // A cooldown that ended with its fight (or a moment ago) has no time left; a negative delay would throw.
+            var left = until - time.GetUtcNow();
+            if (left > TimeSpan.Zero)
+            {
+                await Task.Delay(left, time, ct);
+            }
+
             inbox.Post(new QueuedWork("Boss bereit", workCt => AnnounceReadyAsync(until, workCt)));
         }
         catch (OperationCanceledException)
@@ -384,7 +392,7 @@ public sealed class BossEncounter(
         return true;
     }
 
-    /// <summary>How long the boss cools down after a fight that ends at <paramref name="now"/>.</summary>
+    /// <summary>The cooldown of a fight that ends at <paramref name="now"/>, counted from its lobby's start.</summary>
     private async Task<TimeSpan> CooldownLengthAsync(PokeArenaDb db, DateTimeOffset now, CancellationToken ct)
     {
         var reduced = await db.BossCooldownReductions.AsNoTracking()
@@ -412,7 +420,7 @@ public sealed class BossEncounter(
         }
     }
 
-    private sealed class Lobby(long number, bool isSimulated, DateTimeOffset endsAt)
+    private sealed class Lobby(long number, bool isSimulated, DateTimeOffset openedAt, DateTimeOffset endsAt)
     {
         private readonly List<Member> _members = [];
 
@@ -420,6 +428,9 @@ public sealed class BossEncounter(
 
         /// <summary>Opened from the dry run; only simulated messages may join, only the sandbox gets the result.</summary>
         public bool IsSimulated => isSimulated;
+
+        /// <summary>When <c>!boss</c> opened it; the fight's cooldown counts from here.</summary>
+        public DateTimeOffset OpenedAt => openedAt;
 
         /// <summary>When the countdown ends; late joins move it back.</summary>
         public DateTimeOffset EndsAt { get; set; } = endsAt;

@@ -24,6 +24,9 @@ public class BossEncounterTests : IDisposable
     /// <summary>Boss HP so high that the group always loses.</summary>
     private static readonly BossSettings HopelessBoss = BossSettings.Default with { HpPerParticipant = 10_000 };
 
+    /// <summary>The cooldown counts from the lobby's start: after a fight without late joins this much is left.</summary>
+    private static readonly TimeSpan CooldownAfterFight = BossSettings.Default.Cooldown - BossSettings.Default.Countdown;
+
     private readonly GameFixture _game = new();
     private readonly ChatInbox _inbox = new();
     private readonly RecordingSender _chat = new();
@@ -271,7 +274,7 @@ public class BossEncounterTests : IDisposable
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
         var sentAfterFight = _chat.Sent.Count;
 
-        _game.Time.Advance(BossSettings.Default.Cooldown - TimeSpan.FromSeconds(1));
+        _game.Time.Advance(CooldownAfterFight - TimeSpan.FromSeconds(1));
         Assert.False(_inbox.Reader.TryRead(out _));
 
         _game.Time.Advance(TimeSpan.FromSeconds(1));
@@ -343,21 +346,58 @@ public class BossEncounterTests : IDisposable
     }
 
     [Fact]
-    public async Task Cooldown_starts_when_the_encounter_ends_and_replies_are_throttled()
+    public async Task Cooldown_counts_from_the_lobby_start_and_replies_are_throttled()
     {
         var boss = Boss(EasyBoss);
         await RegisterAsync("1", "Ash", "2", "Misty");
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
         var sentAfterFight = _chat.Sent.Count;
 
+        // The lobby opened at minute 0 and fought at minute 2: 18 of the 30 minutes are left at minute 12.
         _game.Time.Advance(TimeSpan.FromMinutes(10));
         await boss.JoinAsync(Boss("1", "Ash"), _ct);
         await boss.JoinAsync(Boss("2", "Misty"), _ct);
 
-        Assert.Equal(["@Ash, der nächste Boss kann in 20 Minuten gerufen werden."], _chat.Sent.Skip(sentAfterFight));
+        Assert.Equal(["@Ash, der nächste Boss kann in 18 Minuten gerufen werden."], _chat.Sent.Skip(sentAfterFight));
 
-        _game.Time.Advance(TimeSpan.FromMinutes(20));
+        _game.Time.Advance(TimeSpan.FromMinutes(18));
         await boss.JoinAsync(Boss("2", "Misty"), _ct);
+        Assert.StartsWith("Ein wilder Boss nähert sich!", _chat.Sent[^1]);
+    }
+
+    [Fact]
+    public async Task Late_joins_do_not_lengthen_the_cooldown()
+    {
+        var boss = Boss(EasyBoss);
+        await RegisterAsync("1", "Ash", "2", "Misty", "3", "Rocko");
+        await boss.JoinAsync(Boss("1", "Ash"), _ct);
+        _game.Time.Advance(BossSettings.Default.Countdown - BossSettings.Default.LateJoinExtension);
+        await boss.JoinAsync(Boss("2", "Misty"), _ct);
+        _game.Time.Advance(BossSettings.Default.LateJoinExtension);
+        await RunQueuedWorkUntilAsync("Boss-Kampf");
+
+        // Misty's extension: the fight starts at 2:10, the boss is still ready 30 minutes after the lobby opened.
+        _game.Time.Advance(BossSettings.Default.LateJoinExtension);
+        await RunQueuedWorkUntilAsync("Boss-Kampf");
+        Assert.EndsWith("2 Trainer kämpfen mit.", _chat.Sent[1]);
+        _game.Time.Advance(CooldownAfterFight - BossSettings.Default.LateJoinExtension);
+        await RunQueuedWorkUntilAsync("Boss bereit");
+        Assert.Equal(BossEncounter.ReadyAnnouncement, _chat.Sent[^1]);
+    }
+
+    [Fact]
+    public async Task A_cooldown_shorter_than_the_lobby_ends_with_the_fight()
+    {
+        var boss = Boss(EasyBoss);
+        await RegisterAsync("1", "Ash", "2", "Misty");
+        await BossCooldownAsync(boss, "60 1");
+
+        await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
+
+        // One minute from the lobby's start passed during the countdown: ready right after the result.
+        await RunQueuedWorkUntilAsync("Boss bereit");
+        Assert.Equal(BossEncounter.ReadyAnnouncement, _chat.Sent[^1]);
+        await boss.JoinAsync(Boss("1", "Ash"), _ct);
         Assert.StartsWith("Ein wilder Boss nähert sich!", _chat.Sent[^1]);
     }
 
@@ -376,17 +416,17 @@ public class BossEncounterTests : IDisposable
         await RunQueuedWorkUntilAsync("Boss bereit");
         Assert.Equal([BossEncounter.ReadyAnnouncement], _chat.Sent.Skip(sentAfterFight));
 
-        // After a restart the reduction still counts: the fight ends at minute 19 of 60.
+        // After a restart the reduction still counts: the lobby opens at minute 17, the fight ends at minute 19 of 60.
         var restarted = Boss(EasyBoss);
         await RunEncounterAsync(restarted, ("1", "Ash"), ("2", "Misty"));
-        _game.Time.Advance(TimeSpan.FromMinutes(14));
+        _game.Time.Advance(TimeSpan.FromMinutes(12));
         await restarted.JoinAsync(Boss("1", "Ash"), _ct);
         Assert.Equal("@Ash, der nächste Boss kann in 1 Minute gerufen werden.", _chat.Sent[^1]);
 
         // Once the hour is over, the normal cooldown is back.
         _game.Time.Advance(TimeSpan.FromMinutes(31));
         await RunEncounterAsync(restarted, ("1", "Ash"), ("2", "Misty"));
-        _game.Time.Advance(TimeSpan.FromMinutes(29));
+        _game.Time.Advance(TimeSpan.FromMinutes(27));
         await restarted.JoinAsync(Boss("1", "Ash"), _ct);
         Assert.Equal("@Ash, der nächste Boss kann in 1 Minute gerufen werden.", _chat.Sent[^1]);
     }
@@ -397,8 +437,9 @@ public class BossEncounterTests : IDisposable
         var boss = Boss(EasyBoss);
         await RegisterAsync("1", "Ash", "2", "Misty");
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
-        _game.Time.Advance(TimeSpan.FromMinutes(10));
+        _game.Time.Advance(TimeSpan.FromMinutes(8));
 
+        // Minute 10 of the cooldown that started with the lobby: 20 minutes left, halved.
         await BossCooldownAsync(boss, "60");
         Assert.EndsWith("statt nach 30 Minuten. Der nächste Boss kann schon in 10 Minuten gerufen werden.", _chat.Sent[^1]);
 
@@ -432,7 +473,7 @@ public class BossEncounterTests : IDisposable
         Assert.Equal("Die Verkürzung ist vorbei – nach dem nächsten Kampf braucht der Boss wieder 30 Minuten.", _chat.Sent[^1]);
         _game.Time.Advance(TimeSpan.FromMinutes(5));
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
-        _game.Time.Advance(TimeSpan.FromMinutes(29));
+        _game.Time.Advance(TimeSpan.FromMinutes(27));
         await boss.JoinAsync(Boss("1", "Ash"), _ct);
         Assert.Equal("@Ash, der nächste Boss kann in 1 Minute gerufen werden.", _chat.Sent[^1]);
 
@@ -450,7 +491,8 @@ public class BossEncounterTests : IDisposable
         _game.Time.Advance(TimeSpan.FromMinutes(48));
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
 
-        // The fight at minute 50 got 15 minutes; the reduction ran out at minute 60, the mod renews it at minute 61.
+        // The fight at minute 50 got 15 minutes from its lobby's start (until minute 63); the reduction ran out at
+        // minute 60, the mod renews it at minute 61.
         _game.Time.Advance(TimeSpan.FromMinutes(11));
         await BossCooldownAsync(boss, "60");
         Assert.EndsWith("statt nach 30 Minuten.", _chat.Sent[^1]);
@@ -458,7 +500,7 @@ public class BossEncounterTests : IDisposable
         await BossCooldownAsync(boss, "60");
         Assert.EndsWith("statt nach 30 Minuten.", _chat.Sent[^1]);
 
-        _game.Time.Advance(TimeSpan.FromMinutes(3));
+        _game.Time.Advance(TimeSpan.FromMinutes(1));
         await boss.JoinAsync(Boss("1", "Ash"), _ct);
         Assert.Equal("@Ash, der nächste Boss kann in 1 Minute gerufen werden.", _chat.Sent[^1]);
     }
@@ -468,19 +510,21 @@ public class BossEncounterTests : IDisposable
     {
         var boss = Boss(EasyBoss);
         await RegisterAsync("1", "Ash", "2", "Misty");
-        await BossCooldownAsync(boss, "60 10");
+        await BossCooldownAsync(boss, "60 12");
         await RunEncounterAsync(boss, ("1", "Ash"), ("2", "Misty"));
+        _game.Time.Advance(TimeSpan.FromMinutes(2));
 
-        // Running: 10 minutes. 20 and 15 are longer and leave it; 5 halves it, 4 then takes four fifths of the rest.
+        // Running: 12 minutes, 8 left. 20 and 15 are longer and leave it; 6 halves the rest, 3 then halves it again
+        // (by its new length 6, not the original 12).
         await BossCooldownAsync(boss, "60 20");
         await BossCooldownAsync(boss, "60 15");
         Assert.DoesNotContain(_chat.Sent, t => t.Contains("Der nächste Boss kann schon"));
-        await BossCooldownAsync(boss, "60 5");
-        Assert.EndsWith("Der nächste Boss kann schon in 5 Minuten gerufen werden.", _chat.Sent[^1]);
-        await BossCooldownAsync(boss, "60 4");
+        await BossCooldownAsync(boss, "60 6");
         Assert.EndsWith("Der nächste Boss kann schon in 4 Minuten gerufen werden.", _chat.Sent[^1]);
+        await BossCooldownAsync(boss, "60 3");
+        Assert.EndsWith("Der nächste Boss kann schon in 2 Minuten gerufen werden.", _chat.Sent[^1]);
 
-        _game.Time.Advance(TimeSpan.FromMinutes(4));
+        _game.Time.Advance(TimeSpan.FromMinutes(2));
         await RunQueuedWorkUntilAsync("Boss bereit");
         Assert.Single(_chat.Sent, BossEncounter.ReadyAnnouncement);
     }
@@ -715,7 +759,7 @@ public class BossEncounterTests : IDisposable
     /// <summary>Lets the cooldown after a fight elapse and runs the ready announcement it queued.</summary>
     private async Task EndCooldownAsync()
     {
-        _game.Time.Advance(BossSettings.Default.Cooldown);
+        _game.Time.Advance(CooldownAfterFight);
         await RunQueuedWorkUntilAsync("Boss bereit");
     }
 
