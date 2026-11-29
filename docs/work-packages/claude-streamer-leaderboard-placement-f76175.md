@@ -28,3 +28,20 @@
 - Checked in the preview: sample data light, dark and at 375 px (no horizontal scroll).
 - User decision („Nein, so lassen“): the statistics page's rankings (boss participations and others) keep the
   streamer as a normal trainer.
+- Code review (2026-11-29): „Alle beheben“; second pass „Beide beheben“.
+  - M: the streamer's trainer page said „Platz 0 in der Rangliste“ (`Trainer.razor` reads `LeaderboardEntry.Rank`
+    too) — fixed, it says „außer Konkurrenz in der Rangliste“; bUnit test fails without the fix. Spec ¹⁰ names it
+    (second pass).
+  - L: a failed store of the channel id waited for the next Twitch state change, possibly days — fixed, the watcher
+    retries after `RetryDelay` (1 min, `TimeProvider`); test with a failing outbox trigger.
+  - L: the overlay in the dry run read the streamer from the sandbox, which never has the row — fixed,
+    `SiteGenerator.StreamerIdAsync` on `OpenLive()` in `OverlayServer`, `OverlayAsync` takes the id; integration test
+    in `OverlayServerTests` (second pass, fails without the live read).
+  - L: the `OpenLive()` users listed in Core `CLAUDE.md`, `GameDatabase.OpenLive` and the review checklist missed the
+    watcher — fixed.
+  - L: the overlay rule (top five viewers) was written up as settled — marked „Proposal (not confirmed)“ in spec,
+    CHANGELOG and roadmap.
+  - L: `Queue_and_channel_are_one_transaction` proved only one atomic save — renamed to
+    `A_failed_queue_insert_leaves_no_channel_behind`.
+  - Dismissed: a tab opened before the site deploy shows the streamer as „0“ until it is reloaded — accepted, the site
+    deploys with the tag before the bot updates.
