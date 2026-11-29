@@ -49,7 +49,7 @@ public sealed record BossSettings
     /// <summary>BossMinParticipants.</summary>
     public int MinParticipants { get; init; } = 2;
 
-    /// <summary>BossCooldownMinutes: starts when an encounter ends.</summary>
+    /// <summary>BossCooldownMinutes: time between two boss calls, counted from the lobby's start (spec §4).</summary>
     public TimeSpan Cooldown { get; init; } = TimeSpan.FromMinutes(30);
 
     /// <summary>BossFailedLobbyCooldownMinutes: after a lobby with too few participants.</summary>
